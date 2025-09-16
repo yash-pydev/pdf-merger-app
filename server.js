@@ -12,16 +12,28 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'templates/index.html'));
 });
 
+// app.post('/merge', upload.array('pdfs', 10), async (req, res) => {
+//   const files = req.files.map(file => file.path);
+
+//   if (files.length >= 2) {
+//     await mergePdfs(files[0], files[1]);
+//     res.redirect(`/public/merged.pdf`);
+//   } else {
+//     res.status(400).send('Upload at least 2 PDFs');
+//   }
+// });
+
 app.post('/merge', upload.array('pdfs', 10), async (req, res) => {
   const files = req.files.map(file => file.path);
 
   if (files.length >= 2) {
-    await mergePdfs(files[0], files[1]);
-    res.redirect('http://localhost:3000/static/merged.pdf');
+    const mergedFileName = await mergePdfs(files[0], files[1]);
+    res.redirect(`/static/${mergedFileName}`);
   } else {
     res.status(400).send('Upload at least 2 PDFs');
   }
 });
+
 
 const port = process.env.PORT || 3000; // Render gives you PORT automatically
 
